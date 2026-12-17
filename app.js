@@ -131,7 +131,7 @@ const PRESET_LICKS = [
   }
 ];
 
-const SAVED_KEY = "tab_and_scale_lab_saved_v7";
+const SAVED_KEY = "tab_and_scale_lab_saved_v8";
 
 const state = {
   root: "A",
@@ -167,8 +167,8 @@ const els = {
   saveLocalBtn: document.getElementById("saveLocalBtn"),
   activeNoteBar: document.getElementById("activeNoteBar"),
   tabOutputSection: document.getElementById("tabOutputSection"),
-  fretTabVisual: document.getElementById("fretTabVisual"),
-  noteTabVisual: document.getElementById("noteTabVisual"),
+  fretTabBoard: document.getElementById("fretTabBoard"),
+  noteTabBoard: document.getElementById("noteTabBoard"),
   fretTabAscii: document.getElementById("fretTabAscii"),
   noteTabAscii: document.getElementById("noteTabAscii"),
   licksList: document.getElementById("licksList"),
@@ -253,12 +253,66 @@ function playMidi(midi, duration = 0.28) {
   playFreq(freq, duration, 0.14);
 }
 
+function renderInteractiveBoard(boardEl, mode) {
+  if (!boardEl) return;
+  const tuningObj = TUNINGS[state.tuning] || TUNINGS.standard;
+  const strings = tuningObj.strings;
+  const stepCount = state.steps.length;
+
+  boardEl.innerHTML = "";
+
+  strings.forEach((strObj, sIdx) => {
+    const lineEl = document.createElement("div");
+    lineEl.className = "tab-string-line";
+
+    const labelEl = document.createElement("div");
+    labelEl.className = "tab-string-label";
+    labelEl.textContent = strObj.name;
+    lineEl.appendChild(labelEl);
+
+    const trackEl = document.createElement("div");
+    trackEl.className = "tab-string-track";
+
+    for (let colIdx = 0; colIdx < stepCount; colIdx++) {
+      const step = state.steps[colIdx];
+      const matchesString = step && step.stringIdx === sIdx;
+      const isCurrentCol = colIdx === state.currentStep;
+      const isLandedHere = matchesString && isCurrentCol;
+
+      const slotBtn = document.createElement("button");
+      slotBtn.type = "button";
+      slotBtn.className = `tab-slot ${matchesString ? "has-note" : ""} ${isLandedHere ? "active-hit" : ""}`;
+
+      if (matchesString) {
+        const displayText = mode === "fret" ? String(step.fret) : step.note;
+        slotBtn.innerHTML = `<span class="slot-val">${displayText}</span>${
+          isLandedHere ? '<span class="landed-circle" aria-hidden="true"></span>' : ""
+        }`;
+        slotBtn.addEventListener("click", () => {
+          state.currentStep = colIdx;
+          updateStepHighlight(true);
+        });
+      } else {
+        slotBtn.innerHTML = `<span class="slot-val">-</span>`;
+        slotBtn.addEventListener("click", () => {
+          state.currentStep = colIdx;
+          updateStepHighlight(true);
+        });
+      }
+
+      trackEl.appendChild(slotBtn);
+    }
+
+    lineEl.appendChild(trackEl);
+    boardEl.appendChild(lineEl);
+  });
+}
+
 function formatAsciiTabs() {
   const tuningObj = TUNINGS[state.tuning] || TUNINGS.standard;
   const strings = tuningObj.strings;
   const totalCols = Math.max(56, 6 + state.steps.length * 3);
 
-  const markerRow = Array(totalCols).fill(" ");
   const fretLines = strings.map((s) => `${s.name.padEnd(2, " ")}|${"-".repeat(totalCols)}|`);
   const noteLines = strings.map((s) => `${s.name.padEnd(2, " ")}|${"-".repeat(totalCols)}|`);
 
@@ -268,67 +322,31 @@ function formatAsciiTabs() {
   state.steps.forEach((step, idx) => {
     const col = Math.min(totalCols - 4, 2 + idx * 3);
     const sIdx = step.stringIdx;
-    const fretStr = String(step.fret);
-    const noteStr = step.note;
+    const isHit = idx === state.currentStep;
+    const fretStr = isHit ? `(${step.fret})` : String(step.fret);
+    const noteStr = isHit ? `(${step.note})` : step.note;
 
-    for (let c = 0; c < fretStr.length; c++) {
+    for (let c = 0; c < fretStr.length && col + c < fretChars[sIdx].length - 1; c++) {
       fretChars[sIdx][col + c] = fretStr[c];
     }
 
-    for (let c = 0; c < noteStr.length; c++) {
+    for (let c = 0; c < noteStr.length && col + c < noteChars[sIdx].length - 1; c++) {
       noteChars[sIdx][col + c] = noteStr[c];
-    }
-
-    if (idx === state.currentStep) {
-      markerRow[col] = "●";
     }
   });
 
-  const topGuide = `   ${markerRow.join("").trimEnd()}`;
-
   return {
-    fretTab: `${topGuide}\n${fretChars.map((arr) => arr.join("")).join("\n")}`,
-    noteTab: `${topGuide}\n${noteChars.map((arr) => arr.join("")).join("\n")}`
+    fretTab: fretChars.map((arr) => arr.join("")).join("\n"),
+    noteTab: noteChars.map((arr) => arr.join("")).join("\n")
   };
 }
 
-function renderVisualStrips() {
-  if (!els.fretTabVisual || !els.noteTabVisual) return;
-
-  els.fretTabVisual.innerHTML = "";
-  els.noteTabVisual.innerHTML = "";
-
-  state.steps.forEach((step, idx) => {
-    const strObj = (TUNINGS[state.tuning] || TUNINGS.standard).strings[step.stringIdx];
-    const isActive = idx === state.currentStep;
-
-    const fretBtn = document.createElement("button");
-    fretBtn.type = "button";
-    fretBtn.className = `step-pill ${isActive ? "active" : ""}`;
-    fretBtn.innerHTML = `${isActive ? '<span class="jump-dot" aria-hidden="true"></span>' : ""}${strObj ? strObj.name : ""}·${step.fret}`;
-    fretBtn.addEventListener("click", () => {
-      state.currentStep = idx;
-      updateStepHighlight(true);
-    });
-    els.fretTabVisual.appendChild(fretBtn);
-
-    const noteBtn = document.createElement("button");
-    noteBtn.type = "button";
-    noteBtn.className = `step-pill ${isActive ? "active" : ""}`;
-    noteBtn.innerHTML = `${isActive ? '<span class="jump-dot" aria-hidden="true"></span>' : ""}${step.note}`;
-    noteBtn.addEventListener("click", () => {
-      state.currentStep = idx;
-      updateStepHighlight(true);
-    });
-    els.noteTabVisual.appendChild(noteBtn);
-  });
-}
-
 function renderTabs() {
+  renderInteractiveBoard(els.fretTabBoard, "fret");
+  renderInteractiveBoard(els.noteTabBoard, "note");
   const { fretTab, noteTab } = formatAsciiTabs();
   if (els.fretTabAscii) els.fretTabAscii.textContent = fretTab;
   if (els.noteTabAscii) els.noteTabAscii.textContent = noteTab;
-  renderVisualStrips();
 }
 
 function updateStepHighlight(playAudio = false) {
@@ -341,7 +359,7 @@ function updateStepHighlight(playAudio = false) {
 
   const strObj = (TUNINGS[state.tuning] || TUNINGS.standard).strings[step.stringIdx];
   if (els.activeNoteBar) {
-    els.activeNoteBar.textContent = `Active Note: ● ${step.note} (String ${strObj ? strObj.name : ""}, Fret ${step.fret})`;
+    els.activeNoteBar.textContent = `Active Note: ${step.note} (String ${strObj ? strObj.name : ""}, Fret ${step.fret})`;
   }
 
   if (playAudio) {
@@ -643,7 +661,7 @@ function bindEvents() {
   if (els.test440Btn) {
     els.test440Btn.addEventListener("click", () => {
       playFreq(440, 0.4, 0.16);
-      if (els.activeNoteBar) els.activeNoteBar.textContent = "Active Note: ● A4 (440Hz Reference)";
+      if (els.activeNoteBar) els.activeNoteBar.textContent = "Active Note: A4 (440Hz Reference)";
     });
   }
 
