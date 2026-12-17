@@ -1,4 +1,4 @@
-const CACHE_NAME = "tab-and-scale-lab-v6";
+const CACHE_NAME = "tab-and-scale-lab-v7";
 const ASSETS = [
   "./",
   "./index.html",
