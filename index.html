@@ -3,135 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tab &amp; Scale Lab — Offline PWA Guitar Practice Studio</title>
-  <meta name="theme-color" content="#f59e0b" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="stylesheet" href="style.css" />
+  <meta name="theme-color" content="#0d0f14" />
+  <title>Tab &amp; Scale Lab</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-badge">T&amp;S</span>
+  <div class="app-shell">
+    <header class="topbar">
       <div>
         <h1>Tab &amp; Scale Lab</h1>
-        <p class="subtitle">Offline Guitar Practice Studio • Sharp-Only Notes</p>
+        <p class="subtitle">Offline Guitar Practice Studio &bull; Sharp-Only Spelling</p>
       </div>
-    </div>
-    <nav class="tabs" role="tablist" aria-label="Studio Sections">
-      <button class="tab-btn active" data-view="studio" role="tab" aria-selected="true">Practice Studio</button>
-      <button class="tab-btn" data-view="saved" role="tab" aria-selected="false">Saved Tabs</button>
+      <span id="statusBadge" class="status-badge">Ready</span>
+    </header>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Studio Sections">
+      <button type="button" class="nav-tab active" data-tab="scale-modes" role="tab" aria-selected="true">Scale Modes</button>
+      <button type="button" class="nav-tab" data-tab="licks-riffs" role="tab" aria-selected="false">Licks &amp; Riffs</button>
+      <button type="button" class="nav-tab" data-tab="perfect-pitch" role="tab" aria-selected="false">Perfect Pitch</button>
+      <button type="button" class="nav-tab" data-tab="saved-tabs" role="tab" aria-selected="false">Saved Tabs</button>
     </nav>
-  </header>
 
-  <main class="container">
-    <!-- PRACTICE STUDIO VIEW -->
-    <section id="view-studio" class="view active">
-      <section class="panel controls-panel">
-        <div class="control-group">
-          <label for="rootSelect">Root Note</label>
-          <select id="rootSelect"></select>
-        </div>
-
-        <div class="control-group">
-          <label for="scaleSelect">Scale / Mode</label>
-          <select id="scaleSelect"></select>
-        </div>
-
-        <div class="control-group">
-          <label for="riffSelect">Preset Riff / Tab</label>
-          <select id="riffSelect"></select>
-        </div>
-
-        <div class="control-group">
-          <label for="bpmInput">Tempo (BPM)</label>
-          <input id="bpmInput" type="number" min="40" max="240" value="90" />
-        </div>
-
-        <div class="control-group actions-group">
-          <button id="playBtn" class="btn primary">Play</button>
-          <button id="stopBtn" class="btn secondary">Stop</button>
-          <button id="saveTabBtn" class="btn accent">Save Tab</button>
-        </div>
-      </section>
-
-      <section class="panel scale-readout">
-        <div class="readout-header">
-          <h2>Active Scale &amp; Notes</h2>
-          <span id="activeRiffTitle" class="pill">A Minor Pentatonic Groove</span>
-        </div>
-        <div id="scaleNotesList" class="notes-chips"></div>
-      </section>
-
-      <!-- DUAL TAB DISPLAY WITH SYNCHRONIZED JUMPING CIRCLES -->
-      <section class="panel dual-tab-panel">
-        <div class="section-head">
-          <h2>Synchronized Dual-Tab View</h2>
-          <span class="hint">Active step highlights with a jumping marker across both lanes</span>
-        </div>
-
-        <div class="tab-lane-card">
-          <div class="lane-label">Tab Lane A — Lead / Scale Melody</div>
-          <div id="tabLaneA" class="tab-grid" aria-label="Tab Lane A"></div>
-        </div>
-
-        <div class="tab-lane-card">
-          <div class="lane-label">Tab Lane B — Harmony / Rhythm Companion</div>
-          <div id="tabLaneB" class="tab-grid" aria-label="Tab Lane B"></div>
-        </div>
-      </section>
-
-      <!-- INTERACTIVE FRETBOARD -->
-      <section class="panel fretboard-panel">
-        <div class="section-head">
-          <h2>Fretboard Visualizer (Frets 0–12)</h2>
-          <span class="hint">Click any fret to preview sharp note</span>
-        </div>
-        <div id="fretboardGrid" class="fretboard"></div>
-      </section>
-    </section>
-
-    <!-- SAVED TABS & PWA ICON GENERATOR VIEW -->
-    <section id="view-saved" class="view">
-      <section class="panel">
-        <div class="section-head">
-          <h2>PWA Icons (192×192 &amp; 512×512)</h2>
-          <span class="hint">Generate and download icons for <code>Scales-and-riffs</code> root</span>
-        </div>
-        <p class="muted-copy">
-          Download both PNG files below, upload <code>icon-192.png</code> and <code>icon-512.png</code> to the root of your <code>Scales-and-riffs</code> repository, then refresh and install from Chrome.
-        </p>
-
-        <div class="icon-generator-box">
-          <div class="icon-previews">
-            <div class="icon-card">
-              <canvas id="pwaIcon192" width="192" height="192"></canvas>
-              <span>icon-192.png</span>
-            </div>
-            <div class="icon-card">
-              <canvas id="pwaIcon512" width="512" height="512"></canvas>
-              <span>icon-512.png</span>
-            </div>
+    <main>
+      <!-- SCALE MODES VIEW -->
+      <section id="panel-scale-modes" class="tab-panel active">
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="rootSelect">Root Note</label>
+            <select id="rootSelect"></select>
           </div>
-          <div class="icon-actions">
-            <button id="download192Btn" class="btn primary" type="button">Download icon-192.png</button>
-            <button id="download512Btn" class="btn accent" type="button">Download icon-512.png</button>
-            <button id="downloadBothIconsBtn" class="btn secondary" type="button">Download Both PNGs</button>
+
+          <div class="control-group">
+            <label for="scaleSelect">Scale / Mode</label>
+            <select id="scaleSelect"></select>
+          </div>
+
+          <div class="control-group">
+            <label for="tuningSelect">Tuning</label>
+            <select id="tuningSelect"></select>
+          </div>
+
+          <div class="control-group">
+            <label for="positionSelect">Fret Position</label>
+            <select id="positionSelect"></select>
+          </div>
+        </div>
+
+        <div class="tempo-row">
+          <label for="tempoRange">Tempo: <span id="tempoValue">100</span> BPM</label>
+          <input id="tempoRange" type="range" min="40" max="240" step="1" value="100" />
+        </div>
+
+        <div class="action-row">
+          <button id="generateScaleBtn" type="button" class="btn btn-blue">Generate Scale</button>
+          <button id="playScaleBtn" type="button" class="btn btn-amber">Play Scale</button>
+          <button id="stopBtn" type="button" class="btn btn-red">Stop</button>
+          <button id="test440Btn" type="button" class="btn btn-dark">Test 440Hz</button>
+          <button id="jumpToTabBtn" type="button" class="btn btn-dark">Jump to Tab</button>
+        </div>
+
+        <div class="action-row secondary-row">
+          <button id="copyTabBtn" type="button" class="btn btn-dark">Copy Tab</button>
+          <button id="downloadTxtBtn" type="button" class="btn btn-dark">Download .txt</button>
+          <button id="saveLocalBtn" type="button" class="btn btn-dark">Save Locally</button>
+        </div>
+
+        <div id="activeNoteBar" class="active-note-bar">Active Note: --</div>
+
+        <div id="tabOutputSection" class="tab-blocks">
+          <div class="tab-box">
+            <div class="tab-box-header">FRET NUMBERS TAB (WITH JUMPING NOTE CIRCLE)</div>
+            <div id="fretTabVisual" class="visual-tab-strip"></div>
+            <pre id="fretTabAscii" class="ascii-tab"></pre>
+          </div>
+
+          <div class="tab-box">
+            <div class="tab-box-header">PRESSED NOTE NAMES (WITH JUMPING NOTE CIRCLE)</div>
+            <div id="noteTabVisual" class="visual-tab-strip"></div>
+            <pre id="noteTabAscii" class="ascii-tab"></pre>
           </div>
         </div>
       </section>
 
-      <section class="panel">
-        <div class="section-head">
-          <h2>Saved Practice Tabs</h2>
-          <span id="savedCountBadge" class="pill">0 Saved</span>
+      <!-- LICKS & RIFFS VIEW -->
+      <section id="panel-licks-riffs" class="tab-panel">
+        <div class="panel-card">
+          <h2>Preset Licks &amp; Riffs</h2>
+          <p class="muted">Pick a lick or riff to load it into the synchronized tab and audio player.</p>
+          <div id="licksList" class="card-grid"></div>
         </div>
-        <div id="savedTabsList" class="saved-list"></div>
       </section>
-    </section>
-  </main>
 
-  <script src="app.js"></script>
+      <!-- PERFECT PITCH VIEW -->
+      <section id="panel-perfect-pitch" class="tab-panel">
+        <div class="panel-card">
+          <h2>Ear &amp; Pitch Trainer</h2>
+          <p class="muted">Listen to a sharp-only reference pitch and identify the note.</p>
+          <div class="action-row">
+            <button id="pitchPlayBtn" type="button" class="btn btn-amber">Play Mystery Note</button>
+            <button id="pitchReplayBtn" type="button" class="btn btn-dark">Replay</button>
+          </div>
+          <div id="pitchChoices" class="choices-grid"></div>
+          <div id="pitchFeedback" class="active-note-bar">Score: <span id="pitchScore">0</span> &bull; Tap "Play Mystery Note" to begin.</div>
+        </div>
+      </section>
+
+      <!-- SAVED TABS VIEW -->
+      <section id="panel-saved-tabs" class="tab-panel">
+        <div class="panel-card">
+          <h2>Saved Local Tabs</h2>
+          <p class="muted">Tabs saved with <strong>Save Locally</strong> stay right here in your browser storage.</p>
+          <div id="savedTabsContainer" class="card-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
 </body>
 </html>
