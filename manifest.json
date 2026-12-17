@@ -1,21 +1,25 @@
 {
   "name": "Tab & Scale Lab",
   "short_name": "Tab & Scale",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Offline guitar practice studio for scales, licks, riffs, ear training, and synchronized tabs.",
+  "start_url": "/Scales-and-Riffs/",
+  "scope": "/Scales-and-Riffs/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#0c0e13",
   "theme_color": "#0c0e13",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/Scales-and-Riffs/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/Scales-and-Riffs/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
