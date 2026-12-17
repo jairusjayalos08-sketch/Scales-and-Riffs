@@ -232,7 +232,8 @@ input[type="range"] {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  padding-top: 8px;
 }
 
 .step-pill {
@@ -245,29 +246,44 @@ input[type="range"] {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   color: var(--text-main);
   cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
 
 .step-pill.active {
   border-color: var(--amber);
-  background: rgba(245, 158, 11, 0.16);
+  background: rgba(245, 158, 11, 0.18);
+  transform: translateY(-2px);
 }
 
-.step-pill.active::before {
-  content: "";
+.jump-dot {
   position: absolute;
-  top: -6px;
+  top: -8px;
   left: 50%;
   transform: translateX(-50%);
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: var(--amber);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.95), 0 0 0 2px #0c0e13;
+  animation: jumpBounce 0.35s ease;
+}
+
+@keyframes jumpBounce {
+  0% {
+    transform: translate(-50%, -8px) scale(0.8);
+  }
+  60% {
+    transform: translate(-50%, 1px) scale(1.12);
+  }
+  100% {
+    transform: translate(-50%, 0) scale(1);
+  }
 }
 
 .ascii-tab {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.86rem;
-  line-height: 1.5;
+  line-height: 1.45;
   color: #e2e8f0;
   overflow-x: auto;
   white-space: pre;
