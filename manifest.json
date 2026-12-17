@@ -1,20 +1,19 @@
 {
   "name": "Tab & Scale Lab",
-  "short_name": "Tab & Scale Lab",
-  "description": "Offline PWA guitar practice studio with synchronized dual tabs and sharp-only scale notes.",
+  "short_name": "Tab & Scale",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0e1015",
-  "theme_color": "#f59e0b",
+  "background_color": "#0c0e13",
+  "theme_color": "#0c0e13",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
