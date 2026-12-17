@@ -131,7 +131,7 @@ const PRESET_LICKS = [
   }
 ];
 
-const SAVED_KEY = "tab_and_scale_lab_saved_v6";
+const SAVED_KEY = "tab_and_scale_lab_saved_v7";
 
 const state = {
   root: "A",
@@ -140,7 +140,7 @@ const state = {
   position: "open_0_5",
   bpm: 100,
   steps: [],
-  currentStep: -1,
+  currentStep: 0,
   isPlaying: false,
   timerId: null,
   audioCtx: null,
@@ -256,8 +256,9 @@ function playMidi(midi, duration = 0.28) {
 function formatAsciiTabs() {
   const tuningObj = TUNINGS[state.tuning] || TUNINGS.standard;
   const strings = tuningObj.strings;
-  const totalCols = 52;
+  const totalCols = Math.max(56, 6 + state.steps.length * 3);
 
+  const markerRow = Array(totalCols).fill(" ");
   const fretLines = strings.map((s) => `${s.name.padEnd(2, " ")}|${"-".repeat(totalCols)}|`);
   const noteLines = strings.map((s) => `${s.name.padEnd(2, " ")}|${"-".repeat(totalCols)}|`);
 
@@ -277,11 +278,17 @@ function formatAsciiTabs() {
     for (let c = 0; c < noteStr.length; c++) {
       noteChars[sIdx][col + c] = noteStr[c];
     }
+
+    if (idx === state.currentStep) {
+      markerRow[col] = "●";
+    }
   });
 
+  const topGuide = `   ${markerRow.join("").trimEnd()}`;
+
   return {
-    fretTab: fretChars.map((arr) => arr.join("")).join("\n"),
-    noteTab: noteChars.map((arr) => arr.join("")).join("\n")
+    fretTab: `${topGuide}\n${fretChars.map((arr) => arr.join("")).join("\n")}`,
+    noteTab: `${topGuide}\n${noteChars.map((arr) => arr.join("")).join("\n")}`
   };
 }
 
@@ -298,7 +305,7 @@ function renderVisualStrips() {
     const fretBtn = document.createElement("button");
     fretBtn.type = "button";
     fretBtn.className = `step-pill ${isActive ? "active" : ""}`;
-    fretBtn.textContent = `${strObj ? strObj.name : ""}·${step.fret}`;
+    fretBtn.innerHTML = `${isActive ? '<span class="jump-dot" aria-hidden="true"></span>' : ""}${strObj ? strObj.name : ""}·${step.fret}`;
     fretBtn.addEventListener("click", () => {
       state.currentStep = idx;
       updateStepHighlight(true);
@@ -308,7 +315,7 @@ function renderVisualStrips() {
     const noteBtn = document.createElement("button");
     noteBtn.type = "button";
     noteBtn.className = `step-pill ${isActive ? "active" : ""}`;
-    noteBtn.textContent = step.note;
+    noteBtn.innerHTML = `${isActive ? '<span class="jump-dot" aria-hidden="true"></span>' : ""}${step.note}`;
     noteBtn.addEventListener("click", () => {
       state.currentStep = idx;
       updateStepHighlight(true);
@@ -325,7 +332,7 @@ function renderTabs() {
 }
 
 function updateStepHighlight(playAudio = false) {
-  renderVisualStrips();
+  renderTabs();
   const step = state.steps[state.currentStep];
   if (!step) {
     if (els.activeNoteBar) els.activeNoteBar.textContent = "Active Note: --";
@@ -334,7 +341,7 @@ function updateStepHighlight(playAudio = false) {
 
   const strObj = (TUNINGS[state.tuning] || TUNINGS.standard).strings[step.stringIdx];
   if (els.activeNoteBar) {
-    els.activeNoteBar.textContent = `Active Note: ${step.note} (String ${strObj ? strObj.name : ""}, Fret ${step.fret})`;
+    els.activeNoteBar.textContent = `Active Note: ● ${step.note} (String ${strObj ? strObj.name : ""}, Fret ${step.fret})`;
   }
 
   if (playAudio) {
@@ -355,12 +362,11 @@ function startPlayback() {
   stopPlayback();
   if (!state.steps.length) {
     state.steps = buildScaleSteps();
-    renderTabs();
   }
   if (!state.steps.length) return;
 
   state.isPlaying = true;
-  state.currentStep = 0;
+  state.currentStep = Math.max(0, state.currentStep);
   if (els.statusBadge) els.statusBadge.textContent = "Playing";
   updateStepHighlight(true);
 
@@ -430,12 +436,11 @@ function renderLicks() {
           note: noteFromMidi(midi)
         };
       });
-      state.currentStep = -1;
+      state.currentStep = 0;
       populateSelectors();
       if (els.tempoRange) els.tempoRange.value = String(state.bpm);
       if (els.tempoValue) els.tempoValue.textContent = String(state.bpm);
-      if (els.activeNoteBar) els.activeNoteBar.textContent = "Active Note: --";
-      renderTabs();
+      updateStepHighlight(false);
       switchTab("scale-modes");
     });
 
@@ -522,12 +527,11 @@ function renderSavedTabs() {
       state.position = item.position;
       state.bpm = item.bpm;
       state.steps = JSON.parse(JSON.stringify(item.steps || []));
-      state.currentStep = -1;
+      state.currentStep = 0;
       populateSelectors();
       if (els.tempoRange) els.tempoRange.value = String(state.bpm);
       if (els.tempoValue) els.tempoValue.textContent = String(state.bpm);
-      if (els.activeNoteBar) els.activeNoteBar.textContent = "Active Note: --";
-      renderTabs();
+      updateStepHighlight(false);
       switchTab("scale-modes");
     });
 
@@ -582,8 +586,8 @@ function bindEvents() {
     els.rootSelect.addEventListener("change", (e) => {
       state.root = e.target.value;
       state.steps = buildScaleSteps();
-      state.currentStep = -1;
-      renderTabs();
+      state.currentStep = 0;
+      updateStepHighlight(false);
     });
   }
 
@@ -591,8 +595,8 @@ function bindEvents() {
     els.scaleSelect.addEventListener("change", (e) => {
       state.scale = e.target.value;
       state.steps = buildScaleSteps();
-      state.currentStep = -1;
-      renderTabs();
+      state.currentStep = 0;
+      updateStepHighlight(false);
     });
   }
 
@@ -600,8 +604,8 @@ function bindEvents() {
     els.tuningSelect.addEventListener("change", (e) => {
       state.tuning = e.target.value;
       state.steps = buildScaleSteps();
-      state.currentStep = -1;
-      renderTabs();
+      state.currentStep = 0;
+      updateStepHighlight(false);
     });
   }
 
@@ -609,8 +613,8 @@ function bindEvents() {
     els.positionSelect.addEventListener("change", (e) => {
       state.position = e.target.value;
       state.steps = buildScaleSteps();
-      state.currentStep = -1;
-      renderTabs();
+      state.currentStep = 0;
+      updateStepHighlight(false);
     });
   }
 
@@ -628,9 +632,8 @@ function bindEvents() {
     els.generateScaleBtn.addEventListener("click", () => {
       stopPlayback();
       state.steps = buildScaleSteps();
-      state.currentStep = -1;
-      if (els.activeNoteBar) els.activeNoteBar.textContent = "Active Note: --";
-      renderTabs();
+      state.currentStep = 0;
+      updateStepHighlight(false);
     });
   }
 
@@ -640,7 +643,7 @@ function bindEvents() {
   if (els.test440Btn) {
     els.test440Btn.addEventListener("click", () => {
       playFreq(440, 0.4, 0.16);
-      if (els.activeNoteBar) els.activeNoteBar.textContent = "Active Note: A4 (440Hz Reference)";
+      if (els.activeNoteBar) els.activeNoteBar.textContent = "Active Note: ● A4 (440Hz Reference)";
     });
   }
 
@@ -724,7 +727,8 @@ function init() {
   renderLicks();
   renderPitchChoices();
   state.steps = buildScaleSteps();
-  renderTabs();
+  state.currentStep = 0;
+  updateStepHighlight(false);
   renderSavedTabs();
   registerSW();
 }
